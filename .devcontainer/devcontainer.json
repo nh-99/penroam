@@ -1,0 +1,35 @@
+{
+  "name": "Penroam Tauri development",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/desktop-lite:1": {}
+  },
+  "forwardPorts": [6080, 1420],
+  "portsAttributes": {
+    "6080": {
+      "label": "Desktop (noVNC)",
+      "onAutoForward": "openBrowser"
+    },
+    "1420": {
+      "label": "Tauri/Vite dev server",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "rust-lang.rust-analyzer",
+        "Vue.volar",
+        "tamasfe.even-better-toml",
+        "tauri-apps.tauri-vscode"
+      ]
+    }
+  },
+  "remoteEnv": {
+    "PENROAM_SYNC_ALLOW_FILE_SECRETS": "1"
+  }
+}
