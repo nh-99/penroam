@@ -23,6 +23,7 @@ crates/penroam-storage          live library: device-wide operation journal, che
 crates/penroam-pdf              PDF inspection (import) and annotated vector export (lopdf)
 crates/penroam-interchange      other formats: Xournal++, Markdown and text import with loss reports; text and SVG export
 crates/penroam-webdav           backup files on a WebDAV server (backup storage only, nothing merges)
+crates/penroam-sketch           sketch from words: model bundle, prompt tokenizer, stroke decoder, on-device generator (ONNX)
 crates/penroam-sync-protocol    public sync wire contract: versions, ids, limits, envelope header, canonical bytes, framing, DTOs, errors
 crates/penroam-sync-testkit     development test server (in memory / persisted, HTTP, fault injection) + fixture generator
 crates/penroam-sync             sync client: crypto, key log, operation log, transports, reconcile engine, dev CLI
@@ -432,6 +433,18 @@ search worker (`src-tauri/src/search.rs`) keeps it current. Storage and privacy 
 * **Results** carry notebook, page, the source bounds and the bounds of the matching
   handwritten words. The editor outlines them in a DOM layer inside the transformed page
   element (`InkEditor.showMatches`) and pans to them; the ink is untouched.
+
+### Sketch from words
+
+`penroam-sketch` runs an optional model that draws a sketch from a few typed words. Like the
+handwriting model it is a bundle kept outside the app (installed from a file into
+`<app data>/models/sketch/`), run with ONNX Runtime on the CPU, and entirely local: the words and
+the drawing are never sent anywhere. One graph holds the whole generation; the crate tokenizes the
+prompt (CLIP BPE from the bundle's merge list), makes one `session.run`, and decodes the pen tokens
+into strokes. The app's `sketch.rs` loads the model on the first drawing under the same crash guard
+as the handwriting model, draws one picture at a time on a background thread, and hands the strokes
+to the editor, which inserts them as ordinary ink. The model is derived data: nothing about it is
+stored in a notebook. Contract: [`../formats/sketch-model.md`](../formats/sketch-model.md).
 
 ## 6. NativeInkSurface
 

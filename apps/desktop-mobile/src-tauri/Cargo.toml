@@ -45,6 +45,8 @@ penroam-sync-protocol = { path = "../../../crates/penroam-sync-protocol" }
 # `windows-ink` only has an effect on Windows (on-device handwriting recognition);
 # `onnx-model` runs an installed Penroam handwriting model (the fallback recognizer)
 penroam-search = { path = "../../../crates/penroam-search", features = ["windows-ink", "onnx-model"] }
+# `onnx` runs an installed sketch-from-words model (src/sketch.rs)
+penroam-sketch = { path = "../../../crates/penroam-sketch", features = ["onnx"] }
 tauri-plugin-native-ink = { path = "../../../plugins/tauri-plugin-native-ink" }
 tauri-plugin-native-print = { path = "../../../plugins/tauri-plugin-native-print" }
 tauri-plugin-store-billing = { path = "../../../plugins/tauri-plugin-store-billing" }

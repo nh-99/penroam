@@ -536,6 +536,14 @@ pub(crate) fn file_path(s: &str) -> R<FilePath> {
     FilePath::from_str(s).map_err(|_| invalid("invalid file location"))
 }
 
+/// Opens a user-chosen file (path or content URI) for reading, for callers that stream it
+/// instead of holding it in memory.
+pub(crate) fn open_user_file(app: &AppHandle, path: &str) -> R<std::fs::File> {
+    app.fs()
+        .open(file_path(path)?, OpenOptions::new().read(true).clone())
+        .map_err(io_err)
+}
+
 /// Reads a user-chosen file (path or content URI) with a size limit.
 pub(crate) fn read_user_file(app: &AppHandle, path: &str, limit: u64) -> R<Vec<u8>> {
     let f = app

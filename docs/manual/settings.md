@@ -47,6 +47,10 @@ Backing up and restoring the library, and automatic backups. See
 
 * **Handwriting recognizer** and **Handwriting model**: which recognizer search uses, and checking
   for, installing or removing the handwriting model. See [Searching](search.md#handwriting).
+* **Sketch model**: the model that [draws sketches from words](writing.md#draw-from-words). Choose
+  **Install from file…** and pick a `.penroam-model` sketch model; Penroam shows its name, version
+  and licence before installing it. **Remove** deletes it from the device. Drawings already on your
+  pages are ordinary ink and stay. The model is not bundled and cannot be downloaded from the app.
 * **Lock vaults when the app closes**. See [Vaults](sync-and-vaults.md#vaults).
 * On Linux, the AppImage's **App menu** row removes Penroam from your app menu, or adds it back.
 

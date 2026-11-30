@@ -36,6 +36,7 @@ mod pinch;
 mod power;
 mod search;
 mod sharing;
+mod sketch;
 mod sync;
 mod updates;
 
@@ -56,6 +57,8 @@ pub struct AppState {
     pub models: models::ModelsSlot,
     /// Live channels of shared notebooks.
     pub live: live::LiveHub,
+    /// The sketch-from-words model.
+    pub sketch: sketch::SketchSlot,
 }
 
 /// App entry point (desktop `main` and the mobile entry point): opens the
@@ -108,6 +111,7 @@ pub fn run() {
                 search: search::SearchSlot::default(),
                 models: models::ModelsSlot::default(),
                 live: live::LiveHub::default(),
+                sketch: sketch::SketchSlot::default(),
             });
             #[cfg(target_os = "linux")]
             if let Some(window) = app.get_webview_window("main") {
@@ -291,6 +295,11 @@ pub fn run() {
             models::models_check,
             models::models_download,
             models::models_cancel,
+            sketch::sketch_status,
+            sketch::sketch_generate,
+            sketch::sketch_inspect_model,
+            sketch::sketch_install_model,
+            sketch::sketch_remove_model,
             bench::system_info,
             bench::proc_stats,
             bench::startup_ms,

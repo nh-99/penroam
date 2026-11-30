@@ -48,7 +48,7 @@ privately, as [SECURITY.md](../SECURITY.md) describes.
 | Path | What it holds |
 |---|---|
 | `apps/desktop-mobile/` | The Tauri app: the Vue frontend in `src/`, the Rust shell in `src-tauri/` |
-| `crates/` | `penroam-core` (model, operations, layout), `penroam-storage` (library, journal, archives, history), `penroam-pdf`, `penroam-interchange` (imports), `penroam-webdav`, `penroam-search`, and the sync crates |
+| `crates/` | `penroam-core` (model, operations, layout), `penroam-storage` (library, journal, archives, history), `penroam-pdf`, `penroam-interchange` (imports), `penroam-webdav`, `penroam-search`, `penroam-sketch`, and the sync crates |
 | `plugins/` | Tauri plugins for native ink, the system print dialog and App Store purchases |
 | `android/`, `ios/` | Native ink code for BOOX and iPad |
 | `tests/fixtures/` | Shared goldens and fixture libraries |
@@ -75,6 +75,8 @@ privately, as [SECURITY.md](../SECURITY.md) describes.
   promise.
 * [formats/locked-vault.md](formats/locked-vault.md): how a locked vault is stored on a device.
 * [formats/handwriting-model.md](formats/handwriting-model.md): the handwriting model bundle.
+* [formats/sketch-model.md](formats/sketch-model.md): the sketch model bundle (sketch from words):
+  manifest, graph, prompt tokenizer and stroke decoder.
 * [formats/comments.md](formats/comments.md): comment operations, their encoding, merge rules,
   anchors and the comment log on a device.
 * [protocol/sync-protocol-v1.md](protocol/sync-protocol-v1.md): the sync protocol.

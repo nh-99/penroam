@@ -1,0 +1,43 @@
+[package]
+publish = false
+name = "penroam-sketch"
+description = "Penroam sketch from words: bundle format, prompt tokenizer, stroke decoder and the on-device generator"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+sha2.workspace = true
+zip.workspace = true
+# zip's `deflate-flate2` leaves flate2's backend to the build; the default is the pure-Rust one (the
+# same choice as penroam-core, so this crate also builds on its own).
+flate2 = "1"
+# The prompt tokenizer must see the same characters as the reference one: NFC, and the Unicode
+# general category (letter / number) of each character.
+unicode-normalization = "0.1"
+unicode-properties = { version = "0.1", default-features = false, features = ["general-category"] }
+# ONNX Runtime for the generator graph (feature `onnx`). As in penroam-search, no linking
+# strategy is chosen here: the app enables `ort/download-binaries` (desktop, iOS) or
+# `ort/load-dynamic` (Android).
+ort = { version = "=2.0.0-rc.12", default-features = false, features = ["std"], optional = true }
+
+[features]
+# The generator session (src/generator.rs).
+onnx = ["dep:ort"]
+
+[dev-dependencies]
+tempfile.workspace = true
+# tests and examples link ONNX Runtime from pyke's prebuilt binaries
+ort = { version = "=2.0.0-rc.12", default-features = false, features = ["std", "download-binaries", "copy-dylibs", "tls-native"] }
+
+[[test]]
+name = "generate"
+required-features = ["onnx"]
+
+[[example]]
+name = "draw"
+required-features = ["onnx"]

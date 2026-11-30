@@ -10,7 +10,7 @@ Design: [`architecture/overview.md`](architecture/overview.md).
 
 ```text
 apps/desktop-mobile/   Tauri app (Vue frontend in src/, Rust shell in src-tauri/)
-crates/                penroam-core · penroam-storage · penroam-pdf · penroam-interchange · penroam-webdav · penroam-search · penroam-sync-protocol · penroam-sync-testkit · penroam-sync
+crates/                penroam-core · penroam-storage · penroam-pdf · penroam-interchange · penroam-webdav · penroam-search · penroam-sketch · penroam-sync-protocol · penroam-sync-testkit · penroam-sync
 plugins/               tauri-plugin-native-ink (Android/BOOX + iOS adapters) · tauri-plugin-native-print (system print dialogs) · tauri-plugin-store-billing (StoreKit purchases)
 android/               BooxInkView (Onyx Pen SDK module used by the native ink plugin)
 ios/                   InkKit (Swift ink core and Pencil surface used by the native ink plugin)
@@ -226,6 +226,30 @@ Tests: `cargo test -p penroam-sync` runs the convergence and fault-injection sce
 debug builds; use `--release`), two CLI processes against the HTTP test server
 (`tests/processes.rs`) and the pinned crypto vectors (`tests/vectors.rs`). The protocol crate's
 `tests/fixtures.rs` also checks that `docs/protocol/openapi.yaml` lists every route.
+
+## Sketch from words
+
+`crates/penroam-sketch` (bundle format, prompt tokenizer, stroke decoder and, with feature
+`onnx`, the generator session) and the app's commands in `src-tauri/src/sketch.rs`. Contract:
+[`formats/sketch-model.md`](formats/sketch-model.md). Generation is on the device; nothing is sent
+anywhere.
+
+* `cargo test -p penroam-sketch` runs the reference fixtures that need no runtime;
+  `cargo test -p penroam-sketch --features onnx` also runs the tiny random-weights graph through
+  ONNX Runtime and requires the reference's exact tokens. The tests link pyke's prebuilt runtime
+  through a dev-dependency, as `penroam-search` does.
+* Try a trained model without the app (a packed `.penroam-model` file or an unpacked bundle
+  directory, SVG out; the timings go to stderr):
+
+  ```text
+  cargo run -p penroam-sketch --release --features onnx --example draw -- <model file or dir> "a cat" out.svg [seed] [style]
+  PENROAM_SKETCH_MODEL=<model file> cargo test -p penroam-sketch --release --features onnx --test generate -- --ignored real_model --nocapture
+  ```
+
+  Trained model files are not kept in the repository. Install one in the app from a packed
+  `.penroam-model` file to try it there.
+* `cargo test -p penroam-app --lib sketch` tests the app side (lazy load, crash guard, one drawing
+  at a time) with the tiny bundle.
 
 ## Search
 

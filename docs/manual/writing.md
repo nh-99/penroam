@@ -76,6 +76,26 @@ draw with the pen. Hiding and showing it again keeps its last position and angle
 With a mouse or finger, pressing on the ruler moves it whatever the tool is. To erase, select or type
 under it, move the ruler away first, or use the pen.
 
+## Draw from words
+
+The **Draw from words** button (a magic wand) in the top bar draws a sketch from a few words, such
+as "neutron". It needs a sketch model file installed on the device: until one is, the button opens
+a short explanation with a link to Settings, Advanced (see [Settings](settings.md#advanced)). The
+model is not bundled with Penroam.
+
+1. Type what it should draw. If the model offers styles, you can choose one; the default is
+   **Any**.
+2. Press **Draw**. The model runs entirely on your device, so your words and the drawing never
+   leave it. It takes a few seconds on a laptop and can take much longer on a slower tablet; you can
+   keep the dialog open meanwhile, or cancel.
+3. The drawing appears as a preview. **Another** draws a new one from the same words, and **Insert**
+   puts it on the page.
+
+The inserted drawing is ordinary ink in your current pen colour and width, so you can move,
+recolour, erase or undo it like your own strokes. (Selected ink moves and recolours but does not resize.) It is placed beside the selection if you had one,
+otherwise below what is already on the page (or in view, on a page of fixed size), on the lines of
+ruled paper, and it is selected so you can adjust it straight away. It is one undo step.
+
 ## Undo and zoom
 
 Undo and redo with `Ctrl+Z` / `Ctrl+Shift+Z`, or the arrows in the toolbar. Zoom with `Ctrl` and the

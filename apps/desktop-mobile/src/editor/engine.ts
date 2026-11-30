@@ -74,6 +74,8 @@ import { alignment, SNAP_DISTANCE_PX, type Guide, type TextEdges } from "./snap"
 import { isCanvasColumn, rowPitchOf, snapToRow } from "./templates";
 import { drawingBox, flowShift, flowUnits, movedElement, shiftOps } from "./flow";
 import { ascentOf, contentHeight, descentOf, firstBaseline, fontFamilyOf, lineHeight, metrics } from "./textLayout";
+import { drawingToStrokes, sketchRect } from "./sketch";
+import type { SketchDrawing } from "../platform/sketch";
 import { PageStrip, type StripPage } from "./pageStrip";
 import { backingScale, clampScale, constrain, constrainTo, fitPage, fitWidth, toDoc, zoomAbout, type ViewTransform } from "./viewport";
 
@@ -1471,6 +1473,45 @@ export class InkEditor {
     const scale = Math.min(this.transform.scale, Math.max(0.2, (this.viewW - 48) / first.width));
     const margin = this.viewW < 600 ? 8 : 24;
     this.setTransform({ scale, ox: (this.viewW - first.width * scale) / 2 - first.x * scale, oy: margin - first.y * scale });
+  }
+
+  /**
+   * Inserts a generated drawing as ordinary ink strokes in the current pen colour and width, as a
+   * single undoable change, and selects them so they can be moved or removed at once. It goes
+   * beside the selection if there is one, else below the page's content (see `sketchRect`).
+   * Returns false when nothing was placed (view-only, or no strokes).
+   */
+  placeSketch(drawing: SketchDrawing, meta: { prompt: string; seed: number; style: string | null }): boolean {
+    const s = this.session;
+    if (!s || this.viewOnly) return false;
+    this.endTextEdit();
+    this.cancelGestures();
+    const page = s.page;
+    const rect = sketchRect({
+      drawing,
+      rowPitch: rowPitchOf(page.template),
+      page: page.size,
+      canvas: this.canvas,
+      column: this.column ? this.columnBounds() : null,
+      content: this.contentRect(),
+      selection: this.selectionBounds(),
+      visible: this.visibleDocRect(),
+    });
+    const strokes = drawingToStrokes(drawing, rect, { ...meta, color: this.tools.penColor, penWidth: this.tools.penWidth, z: s.nextZ(), newId });
+    if (!strokes.length) return false;
+    this.selection = new Set();
+    s.commit({ label: "Sketch", forward: [{ op: "addElements", elements: strokes }], inverse: [{ op: "removeElements", ids: strokes.map((e) => e.id) }] });
+    this.setTool("select");
+    this.selection = new Set(strokes.map((e) => e.id));
+    this.updateSelectionBox();
+    this.emitAll();
+    // bring it into view when it landed off screen, keeping the zoom
+    const vis = this.visibleDocRect();
+    if (rect[0] < vis[0] || rect[1] < vis[1] || rect[2] > vis[2] || rect[3] > vis[3]) {
+      const t = this.transform;
+      this.setTransform({ scale: t.scale, ox: this.viewW / 2 - ((rect[0] + rect[2]) / 2) * t.scale, oy: this.viewH / 2 - ((rect[1] + rect[3]) / 2) * t.scale });
+    }
+    return true;
   }
 
   /**

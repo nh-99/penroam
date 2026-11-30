@@ -11,14 +11,20 @@ import ConfirmDialog from "./ConfirmDialog.vue";
 import DesktopEntryRow from "./DesktopEntryRow.vue";
 import VaultLockRow from "./VaultLockRow.vue";
 import { useSearch } from "../stores/search";
+import { useSketch } from "../stores/sketch";
+import { sketchApi, type SketchModelInfo } from "../platform/sketch";
 import { useUi } from "../stores/ui";
 import { pickFile } from "../platform/files";
 import { modelToOffer, modelsApi } from "../platform/models";
 import { formatBytes, searchApi, type ModelSummary, type RecognizerChoice } from "../platform/search";
 
 const search = useSearch();
+const sketch = useSketch();
 const ui = useUi();
-onMounted(() => void search.init());
+onMounted(() => {
+  void search.init();
+  void sketch.init();
+});
 const st = computed(() => search.status);
 const dl = computed(() => search.models);
 const offer = computed(() => modelToOffer(dl.value?.available ?? null, st.value?.model ?? null));
@@ -98,6 +104,50 @@ async function removeModel() {
     fileBusy.value = false;
   }
 }
+
+// The sketch model (drawing from words) installs only from a file: pick it, show what it is, then install.
+const sketchModel = computed(() => sketch.status?.model ?? null);
+const pendingSketch = ref<{ path: string; model: SketchModelInfo } | null>(null);
+const removingSketch = ref(false);
+const sketchBusy = ref(false);
+
+async function chooseSketchModel() {
+  try {
+    const f = await pickFile("model");
+    if (!f) return;
+    pendingSketch.value = { path: f.path, model: await sketchApi.inspectModel(f.path) };
+  } catch (e: any) {
+    ui.error(`This is not a Penroam sketch model: ${e?.message ?? e}`);
+  }
+}
+
+async function installSketchModel() {
+  const p = pendingSketch.value;
+  pendingSketch.value = null;
+  if (!p) return;
+  sketchBusy.value = true;
+  try {
+    const m = await sketchApi.installModel(p.path);
+    ui.success(`Installed ${m.name} ${m.version}. You can draw from words in the editor.`);
+  } catch (e: any) {
+    ui.error(`The sketch model could not be installed: ${e?.message ?? e}`);
+  } finally {
+    sketchBusy.value = false;
+  }
+}
+
+async function removeSketchModel() {
+  removingSketch.value = false;
+  sketchBusy.value = true;
+  try {
+    await sketchApi.removeModel();
+    ui.success("Sketch model removed.");
+  } catch (e: any) {
+    ui.error(`The sketch model could not be removed: ${e?.message ?? e}`);
+  } finally {
+    sketchBusy.value = false;
+  }
+}
 </script>
 
 <template>
@@ -153,6 +203,27 @@ async function removeModel() {
       <ConfirmDialog v-if="removingModel" title="Remove handwriting model?" danger confirm="Remove"
         message="Handwriting recognized by the model drops out of search as pages are re-indexed. Your notes are not affected."
         @close="removingModel = false" @confirm="removeModel" />
+    </section>
+    <section v-if="sketch.status?.supported" class="space-y-2 rounded-xl border border-line p-3" data-testid="sketch-model-row">
+      <div class="min-w-0">
+        <span class="block text-sm">Sketch model</span>
+        <template v-if="sketchModel">
+          <span class="block text-xs text-muted">{{ sketchModel.name }} {{ sketchModel.version }}</span>
+          <span class="mt-1 block text-xs text-muted">{{ sketchModel.license }}</span>
+        </template>
+        <span v-else class="block text-xs text-muted">Draws a sketch from a few words in the editor. It runs on this device, and your words are never uploaded. Install a model file to turn it on.</span>
+        <span v-if="sketch.status?.error" class="mt-1 block text-xs text-danger">The installed model could not be loaded: {{ sketch.status.error }}</span>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <Btn variant="ghost" :disabled="sketchBusy" @click="chooseSketchModel"><PackagePlus :size="16" />Install from file…</Btn>
+        <Btn v-if="sketchModel" variant="ghost" class="text-danger" :disabled="sketchBusy" @click="removingSketch = true"><Trash2 :size="16" />Remove</Btn>
+      </div>
+      <ConfirmDialog v-if="pendingSketch" title="Install sketch model?" confirm="Install"
+        :message="`${pendingSketch.model.name} ${pendingSketch.model.version}. Licence: ${pendingSketch.model.license} It is checked, stored on this device and runs only here.`"
+        @close="pendingSketch = null" @confirm="installSketchModel" />
+      <ConfirmDialog v-if="removingSketch" title="Remove sketch model?" danger confirm="Remove"
+        message="Drawing from words stops working until a model is installed again. Drawings already on your pages are ordinary ink and stay."
+        @close="removingSketch = false" @confirm="removeSketchModel" />
     </section>
     <VaultLockRow />
     <DesktopEntryRow />

@@ -87,6 +87,11 @@ export const TOURS: Record<TourName, TourStep[]> = {
       body: "Add a PDF's pages to this notebook, then highlight and write on them.",
     },
     {
+      target: ['[aria-label="Draw from words"]'],
+      title: "Draw from words",
+      body: "Type a few words and a sketch model on this device draws them as ink you can move and edit. It needs a sketch model file installed under Settings, Advanced.",
+    },
+    {
       target: ['[aria-label="Export and print"]'],
       title: "Export and print",
       body: "Save a notebook as a .penroam file for another device, or as an annotated PDF, Markdown, text or an image. Print from here too.",

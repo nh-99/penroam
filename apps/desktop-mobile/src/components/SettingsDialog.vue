@@ -23,7 +23,7 @@ import { useUi } from "../stores/ui";
 import { useTour } from "../stores/tour";
 import Btn from "./ui/Btn.vue";
 
-const props = defineProps<{ nativeKind: string | null }>();
+const props = defineProps<{ nativeKind: string | null; initialTab?: string }>();
 const emit = defineEmits<{ close: [] }>();
 const settings = useSettings();
 const lib = useLibrary();
@@ -50,7 +50,7 @@ const tabs = computed(() => [
   ...(hasHost() ? [{ id: "advanced", label: "Advanced" }] : []),
   { id: "about", label: "About" },
 ]);
-const tab = ref("general");
+const tab = ref(props.initialTab ?? "general");
 /** This device fetches a handwriting model without being asked (see src-tauri/src/models.rs). */
 const downloadsModel = computed(() => !!search.models?.enabled && !!search.status && !search.status.platform);
 const themes: { v: ThemePref; label: string; icon: any }[] = [

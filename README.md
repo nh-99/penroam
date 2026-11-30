@@ -202,7 +202,9 @@ anything large.
 
 Penroam is licensed under the [MPL-2.0](https://www.mozilla.org/MPL/2.0/).
 The bundled Liberation Sans and Excalifont fonts are under the SIL Open Font License 1.1, and PDF.js is under
-Apache-2.0. The Android build fetches the proprietary BOOX Onyx SDK from Onyx's official
+Apache-2.0. The optional sketch model, if you install one, is derived from PenGPT by Sam Greydanus
+(Apache-2.0), with a prompt reader based on TinyCLIP (MIT) tuned to SigLIP 2 (Apache-2.0); it is shown
+with its own licence text before you install it. The Android build fetches the proprietary BOOX Onyx SDK from Onyx's official
 repository to support BOOX pens.
 
 ## Help and privacy

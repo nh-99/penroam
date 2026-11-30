@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { ArrowLeft, ChevronLeft, ChevronRight, PanelLeft, Plus, LayoutTemplate, FileUp, Download, FileDown, Printer, Settings, LoaderCircle, TriangleAlert, Search, FileText, FileImage, ClipboardCopy, History, File, GalleryVertical, Infinity as InfinityIcon, Check, Users, Eye, MessageSquare, Activity } from "@lucide/vue";
+import { ArrowLeft, ChevronLeft, ChevronRight, PanelLeft, Plus, LayoutTemplate, FileUp, Download, FileDown, Printer, Settings, LoaderCircle, TriangleAlert, Search, FileText, FileImage, ClipboardCopy, History, File, GalleryVertical, Infinity as InfinityIcon, Check, Users, Eye, MessageSquare, Activity, Wand2 } from "@lucide/vue";
 import { useLibrary } from "../stores/library";
 import { useSettings } from "../stores/settings";
 import { useUi } from "../stores/ui";
@@ -29,8 +29,10 @@ import { accessBanner, sharingApi, syncStateLabel, type NotebookAccess } from ".
 import CloudBanner from "../components/CloudBanner.vue";
 import SearchPanel from "../components/SearchPanel.vue";
 import { useSearch } from "../stores/search";
+import type { SketchDrawing } from "../platform/sketch";
 import { highlightRects, type SearchHit } from "../platform/search";
 import PromptDialog from "../components/PromptDialog.vue";
+import SketchDialog from "../components/SketchDialog.vue";
 import CanvasModeDialog from "../components/CanvasModeDialog.vue";
 import TemplatePreview from "../components/TemplatePreview.vue";
 import IconBtn from "../components/ui/IconBtn.vue";
@@ -48,12 +50,27 @@ const viewport = ref<HTMLElement | null>(null);
 const narrow = ref(window.innerWidth < 768);
 const drawerOpen = ref(false);
 const showSettings = ref(false);
+const settingsTab = ref<string | undefined>(undefined);
+const showSketch = ref(false);
+/** Sketch from words: puts the drawing on the page as ink and closes the dialog. */
+function insertSketch(drawing: SketchDrawing, meta: { prompt: string; seed: number; style: string | null }) {
+  if (host.editor.value?.placeSketch(drawing, meta)) showSketch.value = false;
+  else ui.error("The drawing could not be placed on this page.");
+}
+function sketchSettings() {
+  showSketch.value = false;
+  settingsTab.value = "advanced";
+  showSettings.value = true;
+}
 const showConflicts = ref(false);
 const showHistory = ref(false);
 const sync = useSync();
 function openSync() {
   if ((sync.status?.conflicts ?? 0) > 0) showConflicts.value = true;
-  else showSettings.value = true;
+  else {
+    settingsTab.value = undefined;
+    showSettings.value = true;
+  }
 }
 const renaming = ref(false);
 const sharing = useSharing();
@@ -460,6 +477,7 @@ watch(narrow, (n) => {
             </MenuItem>
           </Menu>
           <IconBtn v-if="!readOnly" :label="canvas ? 'Import PDF onto this canvas' : 'Import PDF as pages'" @click="importPdf"><FileUp :size="20" /></IconBtn>
+          <IconBtn v-if="!readOnly" label="Draw from words" aria-haspopup="dialog" @click="showSketch = true"><Wand2 :size="20" /></IconBtn>
           <Menu label="Export and print">
             <template #trigger="{ toggle, open }">
               <IconBtn label="Export and print" :aria-expanded="open" aria-haspopup="menu" @click="toggle"><Download :size="20" /></IconBtn>
@@ -477,7 +495,7 @@ watch(narrow, (n) => {
           <IconBtn v-if="!readOnly" label="Version history" @click="openHistory"><History :size="20" /></IconBtn>
           <IconBtn v-if="sharedEntry?.state === 'active'" label="Activity" @click="showActivity = true"><Activity :size="20" /></IconBtn>
           <IconBtn :label="sharedEntry && !sharedEntry.owner ? 'People and leaving' : 'Share notebook'" @click="showShare = true"><Users :size="20" /></IconBtn>
-          <IconBtn class="hidden sm:inline-flex" label="Settings" @click="showSettings = true"><Settings :size="20" /></IconBtn>
+          <IconBtn class="hidden sm:inline-flex" label="Settings" @click="settingsTab = undefined; showSettings = true"><Settings :size="20" /></IconBtn>
         </div>
       </div>
       <Toolbar v-if="!narrow" class="border-t border-line" :read-only="readOnly" :state="st" @tool="setTool" @format="host.editor.value?.formatText($event)" @undo="host.editor.value?.undo()" @redo="host.editor.value?.redo()" @ruler="host.editor.value?.toggleRuler()"
@@ -543,7 +561,8 @@ watch(narrow, (n) => {
     <ActivityDialog v-if="showActivity" :notebook-id="nb.id" :page-numbers="pageNumbers" @close="showActivity = false" @goto="(id) => { showActivity = false; lib.currentPageId = id; }" />
     <ExportDialog v-if="showExport" :title="nb.title" @close="showExport = false" @confirm="(o) => { showExport = false; exportNb(o); }" />
     <ShareDialog v-if="showShare" :notebook-id="nb.id" :title="nb.title" @close="showShare = false" />
-    <SettingsDialog v-if="showSettings" :native-kind="host.native.value?.kind ?? null" @close="showSettings = false" />
+    <SettingsDialog v-if="showSettings" :initial-tab="settingsTab" :native-kind="host.native.value?.kind ?? null" @close="showSettings = false" />
+    <SketchDialog v-if="showSketch" @close="showSketch = false" @insert="insertSketch" @settings="sketchSettings" />
     <SearchPanel v-if="search.panelOpen" @close="search.panelOpen = false" @open="openHit" />
     <CanvasModeDialog v-if="askCanvas" :pages="nb.pageOrder.length" @close="askCanvas = false" @choose="(c) => setCanvas(true, c)" />
     <PromptDialog v-if="renaming" title="Rename notebook" label="Title" :value="nb.title" confirm="Rename" @close="renaming = false" @submit="(t) => { lib.rename(nb.id, t); renaming = false; }" />

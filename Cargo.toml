@@ -10,6 +10,7 @@ members = [
   "crates/penroam-sync-testkit",
   "crates/penroam-sync",
   "crates/penroam-search",
+  "crates/penroam-sketch",
   "apps/desktop-mobile/src-tauri",
   "plugins/tauri-plugin-native-ink",
   "plugins/tauri-plugin-native-print",

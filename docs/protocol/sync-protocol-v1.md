@@ -531,8 +531,9 @@ Client rules:
 6. Unknown JSON fields are ignored. A higher `format_version` is refused and the client offers
    nothing.
 7. `kind` says what sort of model an entry is: `handwriting` (also when the field is absent, so
-   catalogs written before it existed read unchanged), `sketch` (a model that draws what a few typed words describe), or a kind a
-   later version defines. A client looks entries up by kind and ignores kinds it does not use, so a catalog
+   catalogs written before it existed read unchanged), `sketch` (a model that draws what a few typed words describe,
+   [`../formats/sketch-model.md`](../formats/sketch-model.md)), or a kind a later version
+   defines. A client looks entries up by kind and ignores kinds it does not use, so a catalog
    may list several kinds side by side. `model_format_version` is the format version of that
    kind's bundle, and a client compares it with the newest it reads *for that kind*. For
    `handwriting` the rules above apply as written (including `recommended`); for any other kind

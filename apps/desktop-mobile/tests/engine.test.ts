@@ -864,6 +864,23 @@ describe("infinite canvas", () => {
     expect(session.page.elements.filter((e) => e.type === "image")).toHaveLength(0);
   });
 
+  it("inserts a generated sketch as selected ink below the content, as one undo step", async () => {
+    ed.setCanvas(true);
+    await vi.waitFor(() => expect(ed.isCanvas).toBe(true));
+    drawLine(50, 50, 120, 300);
+    const drawing = { width: 1, height: 1, millis: 5, strokes: [[[0, 0], [1, 1]] as [number, number][], [[0, 1], [1, 0]] as [number, number][]] };
+    expect(ed.placeSketch(drawing, { prompt: "neutron", seed: 3, style: null })).toBe(true);
+    const inks = session.page.elements.filter((e) => e.type === "ink");
+    expect(inks).toHaveLength(3);
+    const made = inks.filter((e) => e.type === "ink" && e.source === "generated");
+    expect(made).toHaveLength(2);
+    for (const e of made) if (e.type === "ink") expect(e.points[0].y).toBeGreaterThan(300);
+    expect([...ed.selection].sort()).toEqual(made.map((e) => e.id).sort());
+    expect(ed.tool).toBe("select");
+    ed.undo();
+    expect(session.page.elements.filter((e) => e.type === "ink")).toHaveLength(1);
+  });
+
   it("fits the content, never above 100 %, and shows sheets again when turned off", async () => {
     ed.setCanvas(true);
     await vi.waitFor(() => expect(ed.isCanvas).toBe(true));

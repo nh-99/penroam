@@ -3543,6 +3543,7 @@ dependencies = [
  "penroam-interchange",
  "penroam-pdf",
  "penroam-search",
+ "penroam-sketch",
  "penroam-storage",
  "penroam-sync",
  "penroam-sync-protocol",
@@ -3641,6 +3642,22 @@ dependencies = [
  "windows",
  "windows-collections",
  "windows-numerics",
+ "zip",
+]
+
+[[package]]
+name = "penroam-sketch"
+version = "0.1.0-beta.12"
+dependencies = [
+ "flate2",
+ "ort",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror 2.0.21",
+ "unicode-normalization",
+ "unicode-properties",
  "zip",
 ]
 
