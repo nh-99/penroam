@@ -471,9 +471,10 @@ allowance is the account's quota, no offers and no actions (the action routes an
 `account-state.past-due.json`, `account-billing-link-request.json`, `account-billing-link.json`,
 `account-deletion.json`.
 
-## 12c. Handwriting model distribution (`models.v1`, protocol 1.4)
+## 12c. Model distribution (`models.v1`, protocol 1.4)
 
-Servers that distribute handwriting models list `models.v1`. Types are in
+Servers that distribute models (handwriting recognition, and sketch generation, see the `kind`
+field below) list `models.v1`. Types are in
 `penroam_sync_protocol::models`; signature checking and the HTTP calls are in
 `penroam_sync::models`. Models have nothing to do with the notes in an account: both routes take
 no token, and clients send none.
@@ -494,6 +495,7 @@ nothing is re-serialized to check it.
   "format_version": 1,
   "sequence": 12,
   "models": [{
+    "kind": "handwriting",
     "id": "penroam-handwriting-en",
     "version": "2026.11.0",
     "name": "Penroam handwriting model (English)",
@@ -528,6 +530,18 @@ Client rules:
    it as described in [`../formats/handwriting-model.md`](../formats/handwriting-model.md).
 6. Unknown JSON fields are ignored. A higher `format_version` is refused and the client offers
    nothing.
+7. `kind` says what sort of model an entry is: `handwriting` (also when the field is absent, so
+   catalogs written before it existed read unchanged), `sketch` (a model that draws what a few typed words describe), or a kind a
+   later version defines. A client looks entries up by kind and ignores kinds it does not use, so a catalog
+   may list several kinds side by side. `model_format_version` is the format version of that
+   kind's bundle, and a client compares it with the newest it reads *for that kind*. For
+   `handwriting` the rules above apply as written (including `recommended`); for any other kind
+   the first usable entry in catalog order is the one to offer and `recommended` is ignored.
+   Clients that predate `kind` read every entry as a handwriting model, so a publisher gives
+   entries of other kinds `recommended: false`: those clients only look at recommended entries.
+   That is what keeps them out. `min_app_version` cannot do it alone, because it ignores `-pre`
+   and `+build` suffixes and so cannot tell two pre-releases of one version apart. The handwriting flow in the app uses
+   `ModelCatalog::recommended`, which returns only handwriting entries.
 
 Servers may answer 429 and 503 like any route. Nothing about models affects sync.
 

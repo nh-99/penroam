@@ -30,6 +30,7 @@ fn entry(path: &Path, recommended: bool, min_app: &str) -> Res<CatalogModel> {
     let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let m = model::inspect_archive(&bytes).map_err(|e| format!("{}: {e}", path.display()))?;
     Ok(CatalogModel {
+        kind: None,
         id: m.id,
         version: m.version,
         name: m.name,

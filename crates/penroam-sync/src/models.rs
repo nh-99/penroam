@@ -430,6 +430,7 @@ mod http_tests {
 
     fn model_for(bytes: &[u8]) -> CatalogModel {
         CatalogModel {
+            kind: None,
             id: "m".into(),
             version: "1".into(),
             name: "M".into(),
