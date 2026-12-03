@@ -30,7 +30,8 @@ sliders or type a hex value such as `#1d4ed8`. To change which colours the toolb
 
 ## Pens
 
-A pen's eraser end erases, and so does holding its side button, including on an S Pen. If your pen
+A pen's eraser end erases, and so does holding its side button, including on an S Pen. On Android,
+press the button before the pen touches the screen: pressing it mid-stroke doesn't switch. If your pen
 hovers, a ring shows where it will touch down. On an iPad, double-tapping the Apple Pencil does what
 you chose in iPadOS Settings: switch to the eraser or to your previous tool. **Settings → General**
 shows how pen input works on your device, and lets you turn pressure sensitivity off.

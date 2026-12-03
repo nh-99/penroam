@@ -64,9 +64,10 @@ export function samplePoint(e: RawSample, rect: { left: number; top: number }, t
 
 /**
  * Pen buttons that turn the pen into an eraser while held. An eraser end reports button 5 /
- * buttons bit 32. A side button reports the right button, which is how the S Pen's button reaches
- * Android WebView and the barrel button of most Windows and Linux pens; on a pen it has no
- * context menu to open, so it does the job that the S Pen has no eraser tip for.
+ * buttons bit 32. A side button reports the right button, as the barrel button of most Windows and
+ * Linux pens does; on a pen it has no context menu to open, so it erases. Android WebView never
+ * delivers a stroke made with the side button held, so the Android app passes such a stroke on as
+ * an eraser end instead (`StylusButtonEraser.kt`), which is how the S Pen erases.
  */
 export function penErases(e: { pointerType: string; button: number; buttons: number }): boolean {
   if (e.pointerType !== "pen") return false;

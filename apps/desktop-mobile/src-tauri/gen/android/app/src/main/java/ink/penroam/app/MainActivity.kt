@@ -1,6 +1,7 @@
 package ink.penroam.app
 
 import android.os.Bundle
+import android.view.MotionEvent
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import androidx.activity.enableEdgeToEdge
@@ -23,10 +24,23 @@ import androidx.core.view.WindowInsetsCompat
  */
 class MainActivity : TauriActivity() {
   @Volatile private var insetsJson = """{"top":0,"right":0,"bottom":0,"left":0,"keyboard":0}"""
+  private val stylusButton = StylusButtonEraser()
 
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+  }
+
+  // A stylus pressed with its side button held erases; see StylusButtonEraser for why the
+  // WebView can't be left to handle it.
+  override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+    val out = stylusButton.rewrite(ev) ?: return true
+    if (out === ev) return super.dispatchTouchEvent(ev)
+    try {
+      return super.dispatchTouchEvent(out)
+    } finally {
+      out.recycle()
+    }
   }
 
   override fun onWebViewCreate(webView: WebView) {
