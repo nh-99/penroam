@@ -3,6 +3,12 @@
 User-visible changes for each release. The release workflow copies a version's section into its
 release notes and stops if the version has no entry.
 
+## 0.1.0-beta.13
+
+* Fixed: on Android, holding the S Pen's side button did nothing: the pen neither drew nor erased.
+  Now it erases. Press the button before the pen touches the screen; pressing it partway through a
+  stroke doesn't switch.
+
 ## 0.1.0-beta.12
 
 * New: an infinite canvas of ruled paper works like a note. As a text box gets longer while you
